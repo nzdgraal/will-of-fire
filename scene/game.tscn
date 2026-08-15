@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://no558pxa5qb5"]
+
+[ext_resource type="PackedScene" uid="uid://bmdqigo6qc8sp" path="res://scene/player.tscn" id="1_5kiuu"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_rbfxu"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_rbfxu"]
+distance = -34.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_2avgi"]
+
+[node name="Game" type="Node" unique_id=428448755]
+
+[node name="Player" parent="." unique_id=1031376168 instance=ExtResource("1_5kiuu")]
+
+[node name="Ground" type="StaticBody2D" parent="." unique_id=2047773864]
+
+[node name="MeshInstance2D" type="MeshInstance2D" parent="Ground" unique_id=847621373]
+position = Vector2(135.9999, 40.5)
+scale = Vector2(1352, 17)
+mesh = SubResource("BoxMesh_rbfxu")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground" unique_id=1027002998]
+shape = SubResource("WorldBoundaryShape2D_rbfxu")
+
+[node name="MeshInstance2D" type="MeshInstance2D" parent="." unique_id=1279943331]
+position = Vector2(185, -151)
+scale = Vector2(10.5, 120.5)
+mesh = SubResource("BoxMesh_2avgi")
+
+[node name="MeshInstance2D2" type="MeshInstance2D" parent="." unique_id=659955640]
+position = Vector2(21, -160)
+scale = Vector2(10.5, 120.5)
+mesh = SubResource("BoxMesh_2avgi")
+
+[node name="MeshInstance2D3" type="MeshInstance2D" parent="." unique_id=2095773163]
+position = Vector2(-215, -138)
+scale = Vector2(10.5, 120.5)
+mesh = SubResource("BoxMesh_2avgi")
+
+[node name="MeshInstance2D4" type="MeshInstance2D" parent="." unique_id=1995944213]
+position = Vector2(-394, -107)
+scale = Vector2(10.5, 120.5)
+mesh = SubResource("BoxMesh_2avgi")
+
+[node name="MeshInstance2D5" type="MeshInstance2D" parent="." unique_id=1429385011]
+position = Vector2(400, -78.00001)
+scale = Vector2(10.5, 120.5)
+mesh = SubResource("BoxMesh_2avgi")
