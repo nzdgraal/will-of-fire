@@ -21,6 +21,9 @@ const DASH_ACCEL_END_FRAME: int = 6 # frame at which dash stops accelerating
 
 #  ATTACK CONSTANTS
 const ATTACK_RUN_SPEED: float = 500.0
+const ATTACK_KUNAI_SPEED: float = 2 * WALK_SPEED
+const ATTACK_SHURIKEN_SPEED: float = WALK_SPEED
+const ATTACK_FIRE_BALL_SPEED: float = 0
 
 #  CAMERA SHAKE CONSTANTS
 const DASH_SHAKE_TIME: float = 0.1
@@ -29,13 +32,30 @@ const DASH_SHAKE_STRENGTH: float = 1.0
 #  RUNTIME VARIABLES
 var dash_direction: int = 1
 var attack_run_direction: int = 1
+var attack_kunai_direction: int = 1
+var attack_shuriken_direction: int = 1
+var attack_fire_ball_direction: int = 1
+
+var kunai_in_hand = true
+var shuriken_in_hand = false
+var fire_ball_jutsu = false
+
+var is_air_attacking = false
+var is_taking_damage = false
 
 var shake_time: float = 0.0
 var shake_strength: float = 0.0
 
+# health
+var cur_health = 100
+
 #  NODE REFERENCES
 @onready var camera: Camera2D = $Camera2D
 @onready var animation: AnimatedSprite2D = $animation
+@export var shuriken_scene: PackedScene
+@export var fire_ball_scene: PackedScene
+@onready var control: Control = $healthBar/Control
+
 
 
 #  LIFECYCLE
@@ -63,11 +83,19 @@ func _physics_process(delta: float) -> void:
 func _apply_gravity(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
+	
 
 
 #  INPUT -> STATE TRANSITIONS
 #  (Only allowed to start a new action from the free-movement state)
+var is_fireballing = false
 func _handle_state_transitions() -> void:
+	if animation.animation == "Attack_fire_ball":
+		if animation.frame == 6 and not is_fireballing:
+			is_fireballing = true
+			do_fire_ball()
+			
+			
 	if Input.is_action_just_pressed("dash"):
 		_start_dash()
 		return
@@ -78,12 +106,27 @@ func _handle_state_transitions() -> void:
 	if Input.is_action_just_pressed("attack_running") and is_on_floor():
 		_start_attack()
 		return
+		
+	if Input.is_action_just_pressed("attack_running") and not is_on_floor() and shuriken_in_hand:
+		_start_air_shuriken_attack()
+		return
+
 
 	if Input.is_action_just_pressed("guard") and is_on_floor():
 		_start_guard()
 		return
 
+	if Input.is_action_just_pressed("kunai"):
+		handle_inventory("kunai")
 
+	if Input.is_action_just_pressed("shuriken"):
+		handle_inventory("shuriken")
+
+	if Input.is_action_just_pressed("fire_ball"):
+		handle_inventory("fire_ball")
+	
+
+		
 #  PER-STATE BEHAVIOUR
 func _process_current_state(delta: float) -> void:
 	match state:
@@ -137,7 +180,8 @@ func _update_facing(direction: float) -> void:
 
 func _update_movement_animation(direction: float, is_running: bool) -> void:
 	if not is_on_floor():
-		animation.play("Jump")
+		if not is_air_attacking:
+			animation.play("Jump")
 	elif direction != 0:
 		animation.play("Run" if is_running else "Walk")
 	else:
@@ -162,7 +206,29 @@ func _start_attack() -> void:
 	if direction != 0 and is_running:
 		_start_attack_running()
 	else:
-		animation.play("Attack_kunai")
+		if kunai_in_hand:
+			_start_attack_kunai()
+		if shuriken_in_hand:
+			_start_attack_shuriken()
+		if fire_ball_jutsu:
+			_start_attack_fire_ball()
+
+
+func handle_inventory(weapon):
+	if weapon == "shuriken":
+		shuriken_in_hand = true
+		kunai_in_hand = false
+		fire_ball_jutsu = false
+
+	if weapon == "kunai":
+		kunai_in_hand = true
+		shuriken_in_hand = false
+		fire_ball_jutsu = false
+
+	if weapon == "fire_ball":
+		fire_ball_jutsu = true
+		kunai_in_hand = false
+		shuriken_in_hand = false
 
 
 func _start_attack_running() -> void:
@@ -170,6 +236,49 @@ func _start_attack_running() -> void:
 	velocity.x = attack_run_direction * ATTACK_RUN_SPEED
 	animation.play("Attack_running")
 
+
+func _start_attack_kunai():
+	attack_kunai_direction = -1 if animation.flip_h else 1
+	velocity.x = attack_kunai_direction * ATTACK_KUNAI_SPEED
+	animation.play("Attack_kunai")
+
+
+func _start_attack_shuriken():
+	attack_shuriken_direction = -1 if animation.flip_h else 1
+	velocity.x = attack_shuriken_direction * ATTACK_SHURIKEN_SPEED
+	animation.play("Attack_shuriken")
+	shoot_shuriken()
+	
+func _start_air_shuriken_attack():
+	is_air_attacking = true
+	attack_shuriken_direction = -1 if animation.flip_h else 1
+	velocity.x = attack_shuriken_direction * 1
+	animation.play("Air_shuriken_attack")
+	shoot_shuriken()
+	
+
+func shoot_shuriken():
+	var shuriken = shuriken_scene.instantiate()
+	shuriken.position = Vector2(10, -10)
+	shuriken.speed *= attack_shuriken_direction
+	add_child(shuriken)
+
+func _start_attack_fire_ball():
+	attack_fire_ball_direction = -1 if animation.flip_h else 1
+	velocity.x = attack_fire_ball_direction * ATTACK_FIRE_BALL_SPEED
+	animation.play("Attack_fire_ball")
+	
+	
+func do_fire_ball():
+	var fire_ball = fire_ball_scene.instantiate()
+	fire_ball.flipH = attack_fire_ball_direction
+	fire_ball.position = Vector2(position.x+(30 * attack_fire_ball_direction) , position.y - 5)
+	add_child(fire_ball)
+	
+
+func take_damage(dam):
+	cur_health -= dam
+	
 
 func _start_guard() -> void:
 	state = State.GUARDING
@@ -194,12 +303,15 @@ func _on_animation_animation_finished() -> void:
 	match animation.animation:
 		"Dash":
 			_finish_dash()
-		"Attack_running", "Attack_kunai":
+		"Attack_running", "Attack_kunai", "Attack_shuriken", "Attack_fire_ball":
 			_finish_attack()
+		"Air_shuriken_attack":
+			_finish_attack_air()
 		"Guard":
 			_finish_guard()
 		"Entrance":
 			_finish_entrance()
+		
 
 
 func _finish_dash() -> void:
@@ -212,9 +324,19 @@ func _finish_dash() -> void:
 	
 
 func _finish_attack() -> void:
+	is_fireballing = false
 	state = State.IDLE_MOVE
 	velocity = Vector2.ZERO
 	animation.play("Idle")
+	
+func _finish_attack_air():
+	is_air_attacking = false
+	if not is_on_floor():
+		animation.play("jump")
+	else:
+		state = State.IDLE_MOVE
+		velocity = Vector2.ZERO
+		animation.play("Idle")
 
 
 func _finish_guard() -> void:

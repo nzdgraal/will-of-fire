@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://i502j4byqy3k"]
+
+[ext_resource type="Script" uid="uid://b2yysisubw3yv" path="res://scene/shuriken.gd" id="1_4j7gt"]
+[ext_resource type="Texture2D" uid="uid://btth5gwf4mxdu" path="res://Assets/Itachi Frames/shuriken.png" id="2_4j7gt"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_rbfxu"]
+radius = 7.071068
+
+[node name="shuriken" type="RigidBody2D" unique_id=1914324017]
+collision_layer = 4
+collision_mask = 4
+gravity_scale = 0.0
+script = ExtResource("1_4j7gt")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1769737679]
+shape = SubResource("CircleShape2D_rbfxu")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2116891842]
+texture = ExtResource("2_4j7gt")
