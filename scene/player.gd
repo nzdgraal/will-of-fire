@@ -21,8 +21,8 @@ const DASH_ACCEL_END_FRAME: int = 6 # frame at which dash stops accelerating
 
 #  ATTACK CONSTANTS
 const ATTACK_RUN_SPEED: float = 500.0
-const ATTACK_KUNAI_SPEED: float = 2 * WALK_SPEED
-const ATTACK_SHURIKEN_SPEED: float = WALK_SPEED
+const ATTACK_KUNAI_SPEED: float = 0
+const ATTACK_SHURIKEN_SPEED: float = 0
 const ATTACK_FIRE_BALL_SPEED: float = 0
 
 #  CAMERA SHAKE CONSTANTS
@@ -42,6 +42,7 @@ var fire_ball_jutsu = false
 
 var is_air_attacking = false
 var is_taking_damage = false
+var is_dying = false
 
 var shake_time: float = 0.0
 var shake_strength: float = 0.0
@@ -54,7 +55,10 @@ var cur_health = 100
 @onready var animation: AnimatedSprite2D = $animation
 @export var shuriken_scene: PackedScene
 @export var fire_ball_scene: PackedScene
-@onready var control: Control = $healthBar/Control
+@export var kunai_scene: PackedScene
+@export var Leg_scene: PackedScene
+
+@onready var collision: CollisionShape2D = $CollisionShape2D
 
 
 
@@ -68,10 +72,16 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
 
+	if is_dying or is_taking_damage:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
+		
 	if state == State.ENTERING:
 		velocity = Vector2.ZERO
 		return
-
+		
+	
 	_handle_state_transitions()
 	_process_current_state(delta)
 
@@ -194,6 +204,7 @@ func _start_dash() -> void:
 	dash_direction = -1 if animation.flip_h else 1
 	velocity = Vector2.ZERO
 	animation.play("Dash")
+	collision.disabled = true
 
 
 func _start_attack() -> void:
@@ -235,13 +246,27 @@ func _start_attack_running() -> void:
 	attack_run_direction = -1 if animation.flip_h else 1
 	velocity.x = attack_run_direction * ATTACK_RUN_SPEED
 	animation.play("Attack_running")
+	kick()
+	
+
+func kick():
+	var Leg = Leg_scene.instantiate()
+	add_child(Leg)
+	Leg.global_position = global_position + Vector2(30 * -1 if animation.flip_h else 1, 0)
+	
 
 
 func _start_attack_kunai():
 	attack_kunai_direction = -1 if animation.flip_h else 1
 	velocity.x = attack_kunai_direction * ATTACK_KUNAI_SPEED
 	animation.play("Attack_kunai")
-
+	use_kunai()
+	
+	
+func use_kunai():
+	var kunai = kunai_scene.instantiate()
+	add_child(kunai)
+	kunai.global_position = global_position + Vector2(10 * -1 if animation.flip_h else 1, 0)
 
 func _start_attack_shuriken():
 	attack_shuriken_direction = -1 if animation.flip_h else 1
@@ -277,7 +302,23 @@ func do_fire_ball():
 	
 
 func take_damage(dam):
+	if is_dying:
+		return
+
+	is_taking_damage = true
 	cur_health -= dam
+
+	if cur_health <= 0:
+		cur_health = 0
+		died()
+	else:
+		animation.play("Damage")
+	
+	
+
+func died():
+	is_dying = true
+	animation.play("Death")
 	
 
 func _start_guard() -> void:
@@ -311,6 +352,10 @@ func _on_animation_animation_finished() -> void:
 			_finish_guard()
 		"Entrance":
 			_finish_entrance()
+		"Death":
+			finish_dying()
+		"Damage":
+			finish_taking_damage()
 		
 
 
@@ -321,6 +366,7 @@ func _finish_dash() -> void:
 	var direction := Input.get_axis("left", "right")
 	var is_running := Input.is_action_pressed("run")
 	_update_movement_animation(direction, is_running)
+	collision.disabled = false
 	
 
 func _finish_attack() -> void:
@@ -332,7 +378,7 @@ func _finish_attack() -> void:
 func _finish_attack_air():
 	is_air_attacking = false
 	if not is_on_floor():
-		animation.play("jump")
+		animation.play("Jump")
 	else:
 		state = State.IDLE_MOVE
 		velocity = Vector2.ZERO
@@ -349,3 +395,13 @@ func _finish_entrance() -> void:
 	state = State.IDLE_MOVE
 	velocity = Vector2.ZERO
 	animation.play("Idle")
+	
+func finish_taking_damage():
+	is_taking_damage = false
+	state = State.IDLE_MOVE
+	velocity = Vector2.ZERO
+	animation.play("Idle")
+	
+func finish_dying():
+	animation.visible = false
+	collision.disabled = true

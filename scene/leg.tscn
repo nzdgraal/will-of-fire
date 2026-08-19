@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://diu1xs4ugc6v6"]
+
+[ext_resource type="Script" uid="uid://diyc2eq3xxeti" path="res://leg.gd" id="1_lixq8"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_kmqk3"]
+radius = 36.05551
+
+[node name="Leg" type="Area2D" unique_id=672210692]
+script = ExtResource("1_lixq8")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1683953895]
+shape = SubResource("CircleShape2D_kmqk3")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
