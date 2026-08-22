@@ -19,7 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://cdwjmywtq1bgx" path="res://Assets/Itachi Frames/itachi_runt.png" id="10_42h83"]
 [ext_resource type="Texture2D" uid="uid://c0au4a0oflgvw" path="res://Assets/Itachi Frames/itachi-jump-Sheet.png" id="12_34jf3"]
 [ext_resource type="Texture2D" uid="uid://bu5jocjx27kxv" path="res://Assets/Itachi Frames/deathpng.png" id="13_jrjdb"]
-[ext_resource type="Texture2D" uid="uid://dmyrnsj8nsqi5" path="res://Assets/Deidara Frames/deathGas.png" id="14_jrjdb"]
+[ext_resource type="Texture2D" uid="uid://de6wd4mpyoj3b" path="res://Assets/Itachi Frames/gas.png" id="14_jrjdb"]
 [ext_resource type="Texture2D" uid="uid://0v5agelllasw" path="res://Assets/Itachi Frames/itachi-walk.png" id="14_u7b46"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ntktn"]
@@ -198,21 +198,21 @@ region = Rect2(200, 0, 100, 70)
 atlas = ExtResource("13_jrjdb")
 region = Rect2(300, 0, 100, 70)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_64v7i"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_3y6ar"]
 atlas = ExtResource("14_jrjdb")
-region = Rect2(0, 0, 100, 100)
+region = Rect2(0, 0, 100, 70)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_l328c"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_et5mr"]
 atlas = ExtResource("14_jrjdb")
-region = Rect2(100, 0, 100, 100)
+region = Rect2(100, 0, 100, 70)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_4i5x1"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_qv1i2"]
 atlas = ExtResource("14_jrjdb")
-region = Rect2(200, 0, 100, 100)
+region = Rect2(200, 0, 100, 70)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_b70i8"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_ranti"]
 atlas = ExtResource("14_jrjdb")
-region = Rect2(300, 0, 100, 100)
+region = Rect2(300, 0, 100, 70)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_8pv5j"]
 atlas = ExtResource("5_ihjo1")
@@ -611,16 +611,16 @@ animations = [{
 "texture": SubResource("AtlasTexture_85lx7")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_64v7i")
+"texture": SubResource("AtlasTexture_3y6ar")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_l328c")
+"texture": SubResource("AtlasTexture_et5mr")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_4i5x1")
+"texture": SubResource("AtlasTexture_qv1i2")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_b70i8")
+"texture": SubResource("AtlasTexture_ranti")
 }],
 "loop": 0,
 "name": &"Death",
@@ -665,7 +665,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"Entrance",
-"speed": 120.0
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -804,11 +804,11 @@ animations = [{
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_5kiuu"]
-radius = 8.0
 height = 56.0
 
 [node name="Player" type="CharacterBody2D" unique_id=1031376168]
 collision_layer = 17
+collision_mask = 1025
 script = ExtResource("1_ihjo1")
 shuriken_scene = ExtResource("2_u7b46")
 fire_ball_scene = ExtResource("3_j4wxg")
@@ -818,16 +818,24 @@ Leg_scene = ExtResource("5_iuf2t")
 [node name="animation" type="AnimatedSprite2D" parent="." unique_id=1315469397]
 position = Vector2(2, -11)
 sprite_frames = SubResource("SpriteFrames_rbfxu")
-animation = &"Damage"
+animation = &"Entrance"
+frame = 11
+frame_progress = 1.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1098730571]
 position = Vector2(3, -4)
 shape = SubResource("CapsuleShape2D_5kiuu")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1407791095]
+position = Vector2(5, -6)
 zoom = Vector2(0.8, 0.8)
 limit_bottom = 300
 position_smoothing_enabled = true
 position_smoothing_speed = 15.0
 
+[node name="Timer" type="Timer" parent="." unique_id=2947820]
+wait_time = 1.5
+one_shot = true
+
 [connection signal="animation_finished" from="animation" to="." method="_on_animation_animation_finished"]
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

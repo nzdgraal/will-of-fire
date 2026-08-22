@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://qttbnu61pycv"]
+
+[ext_resource type="Texture2D" uid="uid://571xsuilsdli" path="res://Assets/ground-BG/platform.png" id="1_r0es0"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rbfxu"]
+size = Vector2(32, 16)
+
+[node name="Platform" type="AnimatableBody2D" unique_id=1565111267]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=345652971]
+texture = ExtResource("1_r0es0")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1395721853]
+shape = SubResource("RectangleShape2D_rbfxu")

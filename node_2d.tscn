@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://ckymsro2be5wh"]
+
+[ext_resource type="Texture2D" uid="uid://b3ftlyl4fm633" path="res://Assets/Deidara Frames/attack2.png" id="1_wtcfe"]
+[ext_resource type="PackedScene" uid="uid://bmdqigo6qc8sp" path="res://scene/player.tscn" id="3_0hol4"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rbfxu"]
+size = Vector2(423, 20)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rbfxu"]
+size = Vector3(87.2, 20.555, 1)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_2avgi"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_2avgi"]
+radius = 10.948
+height = 21.895
+
+[node name="Node2D" type="Node" unique_id=1669627659]
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=971343648]
+zoom = Vector2(0.13, 0.13)
+
+[node name="Attack2" type="Sprite2D" parent="." unique_id=117024813]
+visible = false
+position = Vector2(-15, -15)
+texture = ExtResource("1_wtcfe")
+
+[node name="Player" parent="." unique_id=1031376168 instance=ExtResource("3_0hol4")]
+
+[node name="StaticBody2D2" type="StaticBody2D" parent="." unique_id=181579612]
+position = Vector2(5, 200)
+collision_layer = 1024
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D2" unique_id=503567837]
+position = Vector2(2, -84)
+shape = SubResource("RectangleShape2D_rbfxu")
+
+[node name="MeshInstance2D" type="MeshInstance2D" parent="StaticBody2D2" unique_id=1064754175]
+position = Vector2(0, -84)
+mesh = SubResource("BoxMesh_rbfxu")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=434300572]
+position = Vector2(3, 205)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=352664397]
+position = Vector2(1.5, 0)
+shape = SubResource("RectangleShape2D_rbfxu")
+
+[node name="MeshInstance2D" type="MeshInstance2D" parent="StaticBody2D" unique_id=2147431517]
+mesh = SubResource("BoxMesh_rbfxu")
+
+[node name="RigidBody2D" type="RigidBody2D" parent="." unique_id=1194394262]
+position = Vector2(109, 0)
+collision_mask = 1025
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RigidBody2D" unique_id=1312246683]
+shape = SubResource("CircleShape2D_2avgi")
+
+[node name="MeshInstance2D" type="MeshInstance2D" parent="RigidBody2D" unique_id=2100974186]
+mesh = SubResource("SphereMesh_2avgi")
