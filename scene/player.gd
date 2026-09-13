@@ -10,6 +10,8 @@ enum State {
 
 var state: State = State.ENTERING
 
+signal damaged
+
 const RUN_SPEED: float = 250.0
 const WALK_SPEED: float = 90.0
 const JUMP_VELOCITY: float = -400.0
@@ -68,8 +70,10 @@ func _ready() -> void:
 	animation.play("Entrance")
 
 
+
 func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
+	camera.position = Vector2(0, -45)
 
 	if is_dying or is_taking_damage:
 		collision_mask = NORMAL_COLLISION_MASK
@@ -105,6 +109,18 @@ func _handle_state_transitions() -> void:
 			return
 
 	if state != State.IDLE_MOVE:
+		return
+
+	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
+		var direction := Input.get_axis("left", "right")
+		var is_running := Input.is_action_pressed("run")
+
+		velocity.y = JUMP_VELOCITY
+
+		if direction != 0 and is_running:
+			velocity.x = direction * RUN_SPEED
+
+		animation.play("Jump")
 		return
 
 	if Input.is_action_just_pressed("attack_running") and is_on_floor():
@@ -156,11 +172,12 @@ func _process_dash() -> void:
 
 
 func _process_free_movement() -> void:
-	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
-		velocity.y = JUMP_VELOCITY
-
 	var direction := Input.get_axis("left", "right")
 	var is_running := Input.is_action_pressed("run")
+
+	if not is_on_floor():
+		_update_movement_animation(direction, is_running)
+		return
 
 	if direction != 0:
 		velocity.x = direction * (RUN_SPEED if is_running else WALK_SPEED)
@@ -241,7 +258,10 @@ func _start_attack_running() -> void:
 func kick() -> void:
 	var Leg = Leg_scene.instantiate()
 	add_child(Leg)
-	Leg.global_position = global_position + Vector2(30 * (-1 if animation.flip_h else 1), 0)
+	Leg.global_position = global_position + Vector2(
+		30 * (-1 if animation.flip_h else 1),
+		0
+	)
 
 
 func _start_attack_kunai() -> void:
@@ -254,7 +274,10 @@ func _start_attack_kunai() -> void:
 func use_kunai() -> void:
 	var kunai = kunai_scene.instantiate()
 	add_child(kunai)
-	kunai.global_position = global_position + Vector2(10 * (-1 if animation.flip_h else 1), 0)
+	kunai.global_position = global_position + Vector2(
+		10 * (-1 if animation.flip_h else 1),
+		0
+	)
 
 
 func _start_attack_shuriken() -> void:
@@ -302,12 +325,15 @@ func take_damage(dam) -> void:
 	is_taking_damage = true
 	collision_mask = NORMAL_COLLISION_MASK
 	cur_health -= dam
+	
 
 	if cur_health <= 0:
 		cur_health = 0
+		damaged.emit()
 		died()
 	else:
 		animation.play("Damage")
+		damaged.emit()
 
 
 func died() -> void:
@@ -331,6 +357,7 @@ func _update_camera_shake(delta: float) -> void:
 		)
 	else:
 		camera.offset = Vector2.ZERO
+		
 
 
 func _on_animation_animation_finished() -> void:
@@ -409,7 +436,7 @@ func finish_dying() -> void:
 	animation.visible = false
 	collision.disabled = true
 	timer.start()
-	
+
 
 func _on_timer_timeout() -> void:
 	get_tree().reload_current_scene()

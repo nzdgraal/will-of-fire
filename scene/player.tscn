@@ -822,16 +822,17 @@ animation = &"Entrance"
 frame = 11
 frame_progress = 1.0
 
+[node name="Camera2D" type="Camera2D" parent="." unique_id=230611793]
+position = Vector2(354, -35)
+zoom = Vector2(0.8, 0.8)
+limit_left = -150
+limit_top = -600
+limit_right = 1000
+limit_bottom = 150
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1098730571]
 position = Vector2(3, -4)
 shape = SubResource("CapsuleShape2D_5kiuu")
-
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1407791095]
-position = Vector2(5, -6)
-zoom = Vector2(0.8, 0.8)
-limit_bottom = 300
-position_smoothing_enabled = true
-position_smoothing_speed = 15.0
 
 [node name="Timer" type="Timer" parent="." unique_id=2947820]
 wait_time = 1.5

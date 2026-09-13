@@ -1,0 +1,131 @@
+[gd_scene format=3 uid="uid://27cuqqogj34i"]
+
+[ext_resource type="Shader" uid="uid://bpuk5lv6autc4" path="res://scene/pause_menu.gdshader" id="1_grdc7"]
+[ext_resource type="Script" uid="uid://bflgymdd6783d" path="res://scene/pause_menu.gd" id="1_me6vf"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_c76tu"]
+shader = ExtResource("1_grdc7")
+shader_parameter/lod = 0.0
+
+[sub_resource type="Animation" id="Animation_grdc7"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("ColorRect:material:shader_parameter/lod")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("PanelContainer:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_me6vf"]
+resource_name = "blur"
+length = 0.3
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("ColorRect:material:shader_parameter/lod")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 0.826000039235]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("PanelContainer:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.3),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_cq4tv"]
+_data = {
+&"RESET": SubResource("Animation_grdc7"),
+&"blur": SubResource("Animation_me6vf")
+}
+
+[node name="PauseMenu" type="Control" unique_id=1658411720]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_me6vf")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=189366075]
+material = SubResource("ShaderMaterial_c76tu")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1055682426]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -42.25
+offset_top = -67.453125
+offset_right = 42.25
+offset_bottom = 67.453125
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=821003244]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 15
+
+[node name="Resume" type="Button" parent="PanelContainer/VBoxContainer" unique_id=118852498]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "Resume"
+
+[node name="Restart" type="Button" parent="PanelContainer/VBoxContainer" unique_id=1871381614]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "Restart"
+
+[node name="Exit" type="Button" parent="PanelContainer/VBoxContainer" unique_id=585071216]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "Exit"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1982253817]
+libraries/ = SubResource("AnimationLibrary_cq4tv")
+
+[connection signal="pressed" from="PanelContainer/VBoxContainer/Resume" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="PanelContainer/VBoxContainer/Restart" to="." method="_on_restart_pressed"]
+[connection signal="pressed" from="PanelContainer/VBoxContainer/Exit" to="." method="_on_exit_pressed"]

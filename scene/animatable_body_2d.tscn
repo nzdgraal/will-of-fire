@@ -5,7 +5,7 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rbfxu"]
 size = Vector2(32, 16)
 
-[node name="Platform" type="AnimatableBody2D" unique_id=1565111267]
+[node name="Platform0" type="AnimatableBody2D" unique_id=1565111267]
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=345652971]
 texture = ExtResource("1_r0es0")
